@@ -1,0 +1,109 @@
+---
+title: 'SSR hydration'
+description: 'Pre-render your Svelte app server-side so real HTML exists before JavaScript runs.'
+---
+
+SSR hydration pre-renders your root Svelte component on the server so the output HTML contains real content from the start. The client-side JavaScript then wires up reactivity on top of the existing markup without re-rendering from scratch.
+
+<Tip>
+  Use `--hydrate` when your bundled HTML will be crawled by a search engine, consumed by a CMS, or displayed in an environment where visible content needs to appear before JavaScript runs. It gives you better SEO signals and faster Largest Contentful Paint (LCP) scores.
+</Tip>
+
+## Usage
+
+```bash
+svelte-bundle build --hydrate
+```
+
+By default, `src/App.svelte` is used as the root component. Use `--entry` to specify a different one:
+
+```bash
+svelte-bundle build --hydrate --entry src/MyWidget.svelte
+```
+
+## Build flags reference
+
+| Flag | Default | Description |
+|---|---|---|
+| `--hydrate` | `false` | Pre-render with Svelte SSR |
+| `--entry` | `src/App.svelte` | Root component to render server-side |
+
+## How SSR hydration works
+
+<Steps>
+  <Step title="Client build">
+    `vite build` compiles and minifies the Svelte app normally. All CSS and JS are inlined into `index.html`.
+  </Step>
+  <Step title="Temporary SSR entry file">
+    svelte-bundle writes a temporary TypeScript entry to `.svelte-bundle/entry-ssr.ts`. It calls Svelte 5's `render()` from `svelte/server` and prints the result as JSON to stdout:
+
+    ```typescript
+    import { render } from 'svelte/server';
+    import App from '../src/App.svelte';
+    const { html, head } = render(App, { props: {} });
+    process.stdout.write(JSON.stringify({ html, head }));
+    ```
+  </Step>
+  <Step title="SSR vite build">
+    `vite build --ssr` is run on the temporary entry. This compiles the component for a Node.js environment using the same `vite.config.ts` from your project.
+  </Step>
+  <Step title="Execute the SSR bundle">
+    The compiled SSR bundle is executed with Node.js. svelte-bundle captures the JSON output containing `html` and `head` strings.
+  </Step>
+  <Step title="Inject pre-rendered HTML">
+    The rendered `html` string is placed inside `<div id="app">`:
+
+    ```html
+    <div id="app"><!-- pre-rendered HTML here --></div>
+    ```
+
+    Any `<svelte:head>` content from the `head` string is appended before `</head>`:
+
+    ```html
+      <title>My App</title>
+      <!-- svelte:head content injected here -->
+    </head>
+    ```
+  </Step>
+  <Step title="Cleanup">
+    The temporary SSR entry file and its output directory are deleted. Only the final `dist/index.html` remains.
+  </Step>
+</Steps>
+
+## Client-side hydration
+
+No extra configuration is needed on your part. The default `src/main.ts` template already handles both the hydrated and non-hydrated cases:
+
+```typescript src/main.ts
+import { hydrate, mount } from 'svelte';
+import App from './App.svelte';
+
+const target = document.getElementById('app')!;
+
+// When `svelte-bundle build --hydrate` is used, this div will already contain
+// server-rendered HTML. Calling hydrate() preserves that content and wires up
+// Svelte's reactivity on top. Without SSR, mount() does a normal client render.
+if (target.innerHTML.trim().length > 0) {
+  hydrate(App, { target });
+} else {
+  mount(App, { target });
+}
+```
+
+When the bundled HTML is loaded in a browser, the script checks `<div id="app">`. If it contains pre-rendered markup, it calls `hydrate()` to attach reactivity without discarding the HTML. Otherwise it falls back to `mount()` for a normal client-side render.
+
+## SSR limitations
+
+<Warning>
+  SSR executes your component in a Node.js environment without access to browser APIs. Components that reference `window`, `document`, `localStorage`, or other browser globals at the module or component initialization level will throw during the SSR build step.
+
+  Guard browser-only code with a check:
+
+  ```typescript
+  if (typeof window !== 'undefined') {
+    // browser-only logic
+  }
+  ```
+
+  Alternatively, place browser-only side effects inside `onMount`, which is not called during SSR.
+</Warning>

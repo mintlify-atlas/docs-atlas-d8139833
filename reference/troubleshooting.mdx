@@ -1,0 +1,224 @@
+---
+title: "Troubleshooting"
+description: "Common errors and how to resolve them."
+---
+
+<AccordionGroup>
+
+  <Accordion title="No vite.config.ts found">
+    **Symptom:** Running `svelte-bundle build` prints:
+
+    ```
+    ✗ No vite.config.ts found. Run svelte-bundle build from inside a project.
+    ```
+
+    **Cause:** The build command looks for `vite.config.ts` or `vite.config.js` in the current working directory. If neither file exists, the CLI exits immediately.
+
+    **Solution:** Change into your project directory before running the build:
+
+    ```bash
+    cd my-app
+    svelte-bundle build
+    ```
+  </Accordion>
+
+  <Accordion title="Directory already exists">
+    **Symptom:** Running `svelte-bundle create` prints:
+
+    ```
+    ✗ Directory "my-app" already exists.
+    ```
+
+    **Cause:** The scaffolder refuses to write into an existing directory to avoid overwriting files.
+
+    **Solution:** Either choose a different project name, or delete the existing directory first:
+
+    ```bash
+    rm -rf my-app
+    svelte-bundle create my-app
+    ```
+
+    <Warning>
+      Deleting a directory is irreversible. Make sure you have no work you want to keep before removing it.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="SSR build fails">
+    **Symptom:** `svelte-bundle build --hydrate` fails with an error like:
+
+    ```
+    ✗ SSR vite build failed:
+    ReferenceError: window is not defined
+    ```
+
+    **Cause:** During SSR pre-rendering, the component is executed in Node.js — not in a browser. Any code that references browser-only globals (`window`, `document`, `localStorage`, `navigator`, etc.) throws a `ReferenceError` in the Node environment.
+
+    **Solution:** Guard browser-only code so it only runs in the browser:
+
+    ```typescript
+    if (typeof window !== 'undefined') {
+      // Safe to use window, document, localStorage, etc.
+      const stored = localStorage.getItem('theme');
+    }
+    ```
+
+    In a Svelte component, use the `onMount` lifecycle hook, which only runs in the browser:
+
+    ```svelte
+    <script lang="ts">
+      import { onMount } from 'svelte';
+
+      let theme = $state('light');
+
+      onMount(() => {
+        // This block never runs during SSR
+        theme = localStorage.getItem('theme') ?? 'light';
+      });
+    </script>
+    ```
+  </Accordion>
+
+  <Accordion title="SSR execution fails">
+    **Symptom:** The SSR vite build succeeds but the render step crashes:
+
+    ```
+    ✗ SSR execution failed:
+    TypeError: Cannot read properties of undefined (reading 'addEventListener')
+    ```
+
+    **Cause:** The compiled SSR bundle runs in Node.js using `node entry-ssr.js`. The component or one of its imports calls a browser API at module evaluation time (outside of a lifecycle hook or event handler), which throws when executed in Node.
+
+    **Solution:** Apply the same guard pattern used for SSR build failures — move browser API calls behind a runtime check or into `onMount`:
+
+    ```typescript
+    // Before (crashes in Node)
+    document.addEventListener('keydown', handleKey);
+
+    // After (safe in both environments)
+    if (typeof document !== 'undefined') {
+      document.addEventListener('keydown', handleKey);
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Binary assets not inlining">
+    **Symptom:** After running `svelte-bundle build --inline-assets`, images or fonts are missing from the output HTML instead of appearing as `data:` URIs.
+
+    **Cause:** The asset inliner matches against the exact path Vite writes into the HTML (e.g. `/assets/banner-aBcDeFgH.png`). If the asset path in the HTML doesn't match the file in `dist/assets/`, the asset is skipped.
+
+    Common reasons the path may not match:
+    - The asset file is not in `dist/assets/` (Vite places it elsewhere due to a custom `build.assetsDir` setting)
+    - The HTML references an external URL, not a local build path
+
+    **Solution:** Ensure your `vite.config.ts` does not change `build.assetsDir` from its default value (`assets`). Do not set a custom `base` URL that turns asset paths into absolute external URLs.
+
+    ```typescript
+    // vite.config.ts — avoid this
+    export default defineConfig({
+      build: {
+        assetsDir: 'static', // breaks asset inlining
+      },
+    });
+    ```
+  </Accordion>
+
+  <Accordion title="Build produces multiple HTML files">
+    **Symptom:** The `dist/` directory contains more than one `.html` file and you're unsure which one svelte-bundle uses.
+
+    **Cause:** This is standard Vite output when multiple entry points are configured. svelte-bundle always reads `dist/index.html` specifically — it does not scan for other HTML files.
+
+    **Solution:** This is expected behavior. svelte-bundle uses `dist/index.html` as its source. To change the output path, use the `--outfile` flag:
+
+    ```bash
+    svelte-bundle build --outfile dist/bundle.html
+    ```
+
+    Ensure your `vite.config.ts` does not rename or relocate `index.html` in the output directory. The default Vite + Svelte scaffold produced by `svelte-bundle create` keeps the default output structure.
+  </Accordion>
+
+  <Accordion title="git init failed">
+    **Symptom:** After running `svelte-bundle create`, the CLI prints:
+
+    ```
+    ⚠ git init failed — skipping.
+    ```
+
+    **Cause:** `git` is not installed or not available on `PATH`. The CLI attempts `git init` when the `git` option is enabled, but does not fail the scaffold if it cannot run git.
+
+    **Solution:** Install git for your operating system, then initialize the repository manually:
+
+    ```bash
+    cd my-app
+    git init
+    git add -A
+    git commit -m "chore: initial commit"
+    ```
+
+    <Note>
+      The rest of the project is scaffolded successfully even when git initialization is skipped. No files are lost.
+    </Note>
+  </Accordion>
+
+  <Accordion title="Dependency installation failed">
+    **Symptom:** After running `svelte-bundle create`, the CLI prints:
+
+    ```
+    ⚠ Dependency installation failed. Run the install command manually.
+    ```
+
+    **Cause:** The selected package manager (`bun`, `npm`, `pnpm`, or `yarn`) is not installed or not available on `PATH`.
+
+    **Solution:** Install the missing package manager, then run the install command manually from the project directory:
+
+    ```bash
+    cd my-app
+
+    # bun
+    bun install
+
+    # npm
+    npm install
+
+    # pnpm
+    pnpm install
+
+    # yarn
+    yarn
+    ```
+
+    <Note>
+      All project files are still written correctly. Only the install step is skipped.
+    </Note>
+  </Accordion>
+
+  <Accordion title="Invalid project name">
+    **Symptom:** The CLI rejects the project name with a message like:
+
+    ```
+    "My App" is not a valid npm package name. Try "my-app" instead.
+    ```
+
+    **Cause:** Project names must be valid npm package names. The name is used as both the directory name and the `name` field in `package.json`.
+
+    **Rules:** lowercase letters, digits, hyphens, dots, and tildes only. No spaces, uppercase letters, or leading dots and underscores. Scoped names (`@scope/name`) are allowed.
+
+    **Solution:** Use the suggested name or choose a valid one:
+
+    ```bash
+    # Invalid names
+    svelte-bundle create "My App"
+    svelte-bundle create MyApp
+    svelte-bundle create _my_app
+
+    # Valid equivalents
+    svelte-bundle create my-app
+    svelte-bundle create myapp
+    svelte-bundle create my-app
+    ```
+
+    <Tip>
+      The CLI always suggests a corrected version of invalid names. You can accept the suggestion or type a different name at the prompt.
+    </Tip>
+  </Accordion>
+
+</AccordionGroup>

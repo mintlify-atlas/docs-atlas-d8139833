@@ -1,0 +1,69 @@
+---
+title: "Introduction"
+description: "svelte-bundle scaffolds Svelte 5 + Vite projects and bundles them into a single self-contained HTML file — CSS and JS fully inlined, no web server required."
+---
+
+## What is svelte-bundle?
+
+svelte-bundle is a CLI tool with two jobs:
+
+1. **Scaffold** — generate a ready-to-run Svelte 5 + Vite + TypeScript project via `svelte-bundle create`.
+2. **Bundle** — compile that project into a single `dist/index.html` with all CSS and JavaScript inlined via `svelte-bundle build`.
+
+The result is one `.html` file you can open directly in a browser, drop into a CMS, or send as an attachment — no web server, no CDN, no deployment pipeline required.
+
+<Note>
+  **svelte-bundle is not a SvelteKit tool.** It scaffolds a standalone Svelte 5 app and outputs one `.html` file. There is no routing layer, no server-side rendering framework, and no adapter system. If you need SvelteKit, use the official `create-svelte` CLI instead.
+</Note>
+
+## When to use it
+
+svelte-bundle is the right choice when:
+
+- You are working with a **legacy CMS** (WordPress, Drupal, Joomla, etc.) that only accepts raw HTML uploads.
+- You need to embed a **reactive widget** in an environment that does not support a build pipeline.
+- You want to distribute a **self-contained interactive page** — a demo, a form, a tool — as a single file with no external dependencies.
+- You are deploying to a **static host or shared server** that cannot run Node.js.
+
+## When not to use it
+
+- You need **routing** — use SvelteKit.
+- You are building a **full application** with multiple pages — use SvelteKit or Vite directly.
+- You need **server-side rendering** as a primary architecture — svelte-bundle's `--hydrate` flag is for SEO pre-rendering only, not a full SSR framework.
+
+## How it works
+
+<Steps>
+  <Step title="Scaffold">
+    Run `svelte-bundle create my-app` to generate a Svelte 5 + Vite + TypeScript project. Interactive prompts let you choose a package manager and add optional tools like Tailwind CSS, ESLint, Prettier, and Vitest.
+  </Step>
+  <Step title="Develop">
+    Work inside the scaffolded project using `npm run dev`. Vite provides hot module replacement so changes appear instantly in the browser.
+  </Step>
+  <Step title="Bundle">
+    Run `svelte-bundle build` from inside the project directory. svelte-bundle runs `vite build`, then replaces every `<link rel="stylesheet">` with an inline `<style>` block and every `<script src="...">` with an inline `<script>` block. The final `dist/index.html` is fully self-contained.
+  </Step>
+</Steps>
+
+## Requirements
+
+- **Node.js 18+** or **Bun 1.0+**
+- Projects created with `svelte-bundle create` include Vite 6 and Svelte 5 as devDependencies — no separate installation needed.
+
+## Commands
+
+svelte-bundle exposes two commands. The short alias `sb` works everywhere `svelte-bundle` does.
+
+| Command | What it does |
+|---|---|
+| `svelte-bundle create [name]` | Scaffold a new Svelte 5 + Vite project |
+| `svelte-bundle build` | Bundle the project into a single HTML file |
+
+<CardGroup cols={2}>
+  <Card title="create" icon="folder-plus" href="/commands/create">
+    Scaffold a new project with interactive prompts or CLI flags.
+  </Card>
+  <Card title="build" icon="hammer" href="/commands/build">
+    Compile and inline everything into a single `dist/index.html`.
+  </Card>
+</CardGroup>

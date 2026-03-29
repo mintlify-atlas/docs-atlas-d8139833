@@ -1,0 +1,102 @@
+---
+title: "svelte-bundle build"
+description: Build the project into a single self-contained HTML file with CSS and JavaScript fully inlined.
+---
+
+Compiles your Svelte 5 + Vite project and produces a single `dist/index.html` with all CSS and JavaScript inlined — no web server, no external assets required. Optionally pre-renders the root component with Svelte SSR for SEO-friendly output.
+
+## Basic usage
+
+```bash
+svelte-bundle build
+```
+
+<Warning>
+  This command must be run from inside a project directory that contains a `vite.config.ts` or `vite.config.js` file. Running it outside a project will exit with an error.
+</Warning>
+
+## Flags
+
+<ParamField path="--hydrate" type="boolean" default="false">
+  Pre-render the root component using Svelte SSR before inlining. The server-rendered HTML is injected into `<div id="app">` so real content exists before JavaScript runs. Useful for SEO, fast LCP, or CMS platforms that crawl static HTML. The client JS automatically calls `hydrate()` or `mount()` depending on what it finds — no extra config needed.
+</ParamField>
+
+<ParamField path="--entry" type="string" default="src/App.svelte">
+  Path to the root Svelte component used for SSR pre-rendering. Only relevant when `--hydrate` is set. The path is resolved relative to the project root.
+</ParamField>
+
+<ParamField path="--outfile" type="string" default="dist/index.html">
+  Output path for the final self-contained HTML file. The directory is created automatically if it does not exist. The path is resolved relative to the project root.
+</ParamField>
+
+<ParamField path="-m, --mode" type="string" default="production">
+  Vite build mode passed directly to `vite build --mode`. Use `development` to keep source maps and skip minification, or any custom mode defined in your `.env` files.
+</ParamField>
+
+<ParamField path="--inline-assets" type="boolean" default="false">
+  Embed binary assets (images, fonts, and other non-JS/CSS files) as base64 data URIs directly in the HTML output. When this flag is not set, you are prompted interactively to supply a remote URL for each referenced asset instead. See [Binary asset handling](#binary-asset-handling) for details.
+</ParamField>
+
+## How the build works
+
+<Steps>
+  <Step title="Client bundle">
+    `vite build` compiles and minifies the entire Svelte app using your project's `vite.config.ts`. The output lands in `dist/`.
+  </Step>
+  <Step title="CSS inlining">
+    Every `<link rel="stylesheet" href="/assets/...css">` tag in `dist/index.html` is replaced with an inline `<style>` block containing the full CSS text. The linked file is read from disk.
+  </Step>
+  <Step title="JS inlining">
+    Every `<script type="module" src="/assets/...js">` tag is replaced with an inline `<script type="module">` block containing the full JavaScript text. The `src` and `crossorigin` attributes are removed.
+  </Step>
+  <Step title="SSR pre-rendering (--hydrate only)">
+    A temporary Vite SSR build renders the root component to HTML using Svelte 5's `render()` from `svelte/server`. The resulting HTML is injected into `<div id="app">`, and any `<svelte:head>` content is appended before `</head>`. Temp files are cleaned up automatically.
+  </Step>
+</Steps>
+
+The final file is written to `--outfile` (default `dist/index.html`) and can be opened directly in a browser or dropped into any system that accepts plain HTML.
+
+## Binary asset handling
+
+Binary assets (images, fonts, PDFs, etc.) are not inlined automatically alongside CSS and JS, because base64-encoding large files significantly increases the HTML file size.
+
+When the build detects binary assets referenced in the output HTML, it takes one of two paths depending on whether `--inline-assets` is set:
+
+**Without `--inline-assets`** — You are prompted interactively for a remote URL for each asset (e.g. a CDN URL). Leaving a prompt blank keeps the original Vite-generated build path. This is the default behavior and keeps file sizes smaller.
+
+```
+Remote URL for banner.png (/assets/banner-aBcDeFgH.png):
+› https://cdn.example.com/banner.png
+```
+
+**With `--inline-assets`** — All referenced binary assets are read from disk and embedded directly as base64 data URIs, replacing every occurrence of their build path in the HTML. No prompts are shown. Supported formats include PNG, JPEG, GIF, WebP, SVG, ICO, AVIF, PDF, WOFF, WOFF2, TTF, and OTF.
+
+<Note>
+  If your project has no binary assets (only JS and CSS), neither path applies and the build completes without any prompts.
+</Note>
+
+## Examples
+
+Standard production build:
+
+```bash
+svelte-bundle build
+```
+
+Build with SSR pre-rendering for SEO:
+
+```bash
+svelte-bundle build --hydrate
+```
+
+Build with SSR using a custom entry component and embed all binary assets:
+
+```bash
+svelte-bundle build --hydrate --entry src/Root.svelte --inline-assets
+```
+
+Write the output to a custom path and build in development mode:
+
+```bash
+svelte-bundle build --outfile public/bundle.html --mode development
+```

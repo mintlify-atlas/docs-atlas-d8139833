@@ -1,97 +1,58 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "svelte-bundle"
+description: "Scaffold a Svelte 5 + Vite project and bundle it into a single self-contained HTML file — CSS and JS fully inlined, no web server required."
 ---
 
-## Setting up
+svelte-bundle is a CLI tool built for environments that only accept plain HTML: legacy CMS platforms, email clients, embedded widgets, or anywhere you need real Svelte reactivity without a build server.
 
-Get your documentation site up and running in minutes.
+<Note>
+  **Early release** — functional but not yet battle-tested across all use cases. Report issues on [GitHub](https://github.com/uhteddy/svelte-bundle).
+</Note>
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+## Get started
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Introduction" icon="book-open" href="/introduction">
+    Understand what svelte-bundle does and when to use it.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Create and bundle your first Svelte app in under five minutes.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="create command" icon="folder-plus" href="/commands/create">
+    Scaffold a new Svelte 5 + Vite project with optional features.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="build command" icon="hammer" href="/commands/build">
+    Bundle your project into a single self-contained HTML file.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Scaffold a project">
+    Run `svelte-bundle create my-app` to generate a Svelte 5 + Vite + TypeScript project. Interactive prompts let you pick a package manager and add optional tools like Tailwind CSS, ESLint, and Vitest.
+  </Step>
+  <Step title="Develop with hot reload">
+    Use `npm run dev` inside the scaffolded project for a standard Vite development experience with hot module replacement.
+  </Step>
+  <Step title="Bundle to a single file">
+    Run `svelte-bundle build` to compile the app and inline all CSS and JavaScript into a single `dist/index.html`. Drop that file anywhere — no server needed.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Explore the docs
 
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Optional features" icon="sliders" href="/guides/optional-features">
+    Add Tailwind CSS, ESLint, Prettier, Vitest, or Playwright to your project.
+  </Card>
+  <Card title="SSR hydration" icon="server" href="/guides/ssr-hydration">
+    Pre-render with Svelte SSR for SEO-friendly, fast-loading output.
+  </Card>
+  <Card title="Binary assets" icon="image" href="/guides/binary-assets">
+    Embed images and fonts as base64 data URIs or point them at a CDN.
+  </Card>
+  <Card title="Deployment" icon="globe" href="/guides/deployment">
+    Deploy your bundled HTML to any platform that accepts static files.
+  </Card>
+</CardGroup>

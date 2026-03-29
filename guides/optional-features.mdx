@@ -1,0 +1,246 @@
+---
+title: 'Optional features'
+description: 'Add Tailwind CSS, ESLint, Prettier, Vitest, and Playwright to your svelte-bundle project.'
+---
+
+<Note>
+  All optional features below are presented as prompts during `svelte-bundle create`. Select as many as you need — the CLI installs the dependencies and writes the config files automatically.
+</Note>
+
+## Available features
+
+<AccordionGroup>
+  <Accordion title="Tailwind CSS">
+    Adds `@tailwindcss/vite` v4 and `tailwindcss` v4 using the Vite plugin approach — no `tailwind.config.js` required.
+
+    **Packages installed:**
+
+    | Package | Version |
+    |---|---|
+    | `tailwindcss` | `^4.0.0` |
+    | `@tailwindcss/vite` | `^4.0.0` |
+
+    **Files created:**
+
+    `src/app.css` — import this in your root component or entry point:
+
+    ```css src/app.css
+    @import "tailwindcss";
+    ```
+
+    **`vite.config.ts` with Tailwind enabled:**
+
+    ```typescript vite.config.ts
+    import { defineConfig } from 'vite';
+    import { svelte } from '@sveltejs/vite-plugin-svelte';
+    import tailwindcss from '@tailwindcss/vite';
+
+    export default defineConfig({
+      plugins: [tailwindcss(), svelte()],
+      esbuild: {
+        // Strip all legal/license comments (e.g. from lucide-svelte) from JS and CSS
+        legalComments: 'none',
+      },
+    });
+    ```
+
+    **Adding manually to an existing project:**
+
+    ```bash
+    npm install -D tailwindcss @tailwindcss/vite
+    ```
+
+    Then add `tailwindcss()` before `svelte()` in `plugins` and create `src/app.css` with `@import "tailwindcss";`.
+  </Accordion>
+
+  <Accordion title="ESLint">
+    Adds ESLint v9 with TypeScript and Svelte support using the flat config format.
+
+    **Packages installed:**
+
+    | Package | Version |
+    |---|---|
+    | `eslint` | `^9.0.0` |
+    | `@eslint/js` | `^9.0.0` |
+    | `typescript-eslint` | `^8.0.0` |
+    | `eslint-plugin-svelte` | `^2.0.0` |
+
+    **Files created:**
+
+    ```javascript eslint.config.js
+    import js from '@eslint/js';
+    import ts from 'typescript-eslint';
+    import svelte from 'eslint-plugin-svelte';
+
+    /** @type {import('eslint').Linter.Config[]} */
+    export default [
+      js.configs.recommended,
+      ...ts.configs.recommended,
+      ...svelte.configs['flat/recommended'],
+      {
+        files: ['**/*.svelte'],
+        languageOptions: {
+          parserOptions: {
+            parser: ts.parser,
+          },
+        },
+      },
+      {
+        ignores: ['dist/', 'node_modules/'],
+      },
+    ];
+    ```
+
+    **Adding manually to an existing project:**
+
+    ```bash
+    npm install -D eslint @eslint/js typescript-eslint eslint-plugin-svelte
+    ```
+
+    Then create `eslint.config.js` with the config above.
+  </Accordion>
+
+  <Accordion title="Prettier">
+    Adds Prettier v3 with Svelte plugin support.
+
+    **Packages installed:**
+
+    | Package | Version |
+    |---|---|
+    | `prettier` | `^3.0.0` |
+    | `prettier-plugin-svelte` | `^3.0.0` |
+
+    **Files created:**
+
+    ```json .prettierrc
+    {
+      "plugins": ["prettier-plugin-svelte"],
+      "overrides": [
+        {
+          "files": "*.svelte",
+          "options": {
+            "parser": "svelte"
+          }
+        }
+      ],
+      "singleQuote": true,
+      "trailingComma": "all",
+      "printWidth": 100
+    }
+    ```
+
+    **Adding manually to an existing project:**
+
+    ```bash
+    npm install -D prettier prettier-plugin-svelte
+    ```
+
+    Then create `.prettierrc` with the config above.
+  </Accordion>
+
+  <Accordion title="Vitest">
+    Adds Vitest v3 with an optional browser-based UI for running unit tests.
+
+    **Packages installed:**
+
+    | Package | Version |
+    |---|---|
+    | `vitest` | `^3.0.0` |
+    | `@vitest/ui` | `^3.0.0` |
+
+    **Scripts added to `package.json`:**
+
+    ```json
+    {
+      "test": "vitest",
+      "test:ui": "vitest --ui"
+    }
+    ```
+
+    **Files created:**
+
+    ```typescript src/tests/example.test.ts
+    import { describe, expect, it } from 'vitest';
+
+    describe('example', () => {
+      it('should pass', () => {
+        expect(true).toBe(true);
+      });
+    });
+    ```
+
+    **Adding manually to an existing project:**
+
+    ```bash
+    npm install -D vitest @vitest/ui
+    ```
+
+    Then add the `test` and `test:ui` scripts to `package.json` and create your test files under `src/tests/`.
+  </Accordion>
+
+  <Accordion title="Playwright">
+    Adds Playwright for end-to-end browser testing, pre-configured for Chromium with a local dev server.
+
+    **Packages installed:**
+
+    | Package | Version |
+    |---|---|
+    | `@playwright/test` | `^1.0.0` |
+
+    **Scripts added to `package.json`:**
+
+    ```json
+    {
+      "test:e2e": "playwright test",
+      "test:e2e:ui": "playwright test --ui"
+    }
+    ```
+
+    **Files created:**
+
+    ```typescript playwright.config.ts
+    import { defineConfig, devices } from '@playwright/test';
+
+    export default defineConfig({
+      testDir: './e2e',
+      fullyParallel: true,
+      forbidOnly: !!process.env.CI,
+      retries: process.env.CI ? 2 : 0,
+      reporter: 'html',
+      use: {
+        baseURL: 'http://localhost:5173',
+        trace: 'on-first-retry',
+      },
+      projects: [
+        {
+          name: 'chromium',
+          use: { ...devices['Desktop Chrome'] },
+        },
+      ],
+      webServer: {
+        command: 'vite',
+        url: 'http://localhost:5173',
+        reuseExistingServer: !process.env.CI,
+      },
+    });
+    ```
+
+    ```typescript e2e/example.test.ts
+    import { expect, test } from '@playwright/test';
+
+    test('has title', async ({ page }) => {
+      await page.goto('/');
+      await expect(page).toHaveTitle(/Vite/);
+    });
+    ```
+
+    **Adding manually to an existing project:**
+
+    ```bash
+    npm install -D @playwright/test
+    npx playwright install
+    ```
+
+    Then create `playwright.config.ts` and `e2e/example.test.ts` with the configs above, and add the `test:e2e` scripts to `package.json`.
+  </Accordion>
+</AccordionGroup>

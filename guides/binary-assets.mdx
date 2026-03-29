@@ -1,0 +1,114 @@
+---
+title: 'Binary assets'
+description: 'Handle images, fonts, and other binary files when bundling to a single HTML file.'
+---
+
+When Vite builds your project it produces content-hashed asset files like `banner-aBcDeFgH.png` in `dist/assets/`, and references them by path from `index.html`. In a single-file HTML output, those external file references break — the assets are no longer next to the HTML file.
+
+svelte-bundle gives you two ways to resolve this:
+
+1. **Inline as base64** — embed assets as data URIs directly in the HTML, making it fully self-contained.
+2. **Remote URL replacement** — provide a CDN or hosted URL for each asset, keeping the file small.
+
+## Supported asset types
+
+The following file types are detected and handled automatically:
+
+| Extension | MIME type |
+|---|---|
+| `.png` | `image/png` |
+| `.jpg`, `.jpeg` | `image/jpeg` |
+| `.gif` | `image/gif` |
+| `.webp` | `image/webp` |
+| `.svg` | `image/svg+xml` |
+| `.ico` | `image/x-icon` |
+| `.avif` | `image/avif` |
+| `.pdf` | `application/pdf` |
+| `.woff` | `font/woff` |
+| `.woff2` | `font/woff2` |
+| `.ttf` | `font/ttf` |
+| `.otf` | `font/otf` |
+
+## Choosing an approach
+
+<Tabs>
+  <Tab title="Inline as base64 (--inline-assets)">
+    Pass `--inline-assets` to embed every binary asset as a base64 data URI. The final HTML file is completely self-contained and can be opened from anywhere without any network requests.
+
+    ```bash
+    svelte-bundle build --inline-assets
+    ```
+
+    <Steps>
+      <Step title="Run the build">
+        ```bash
+        svelte-bundle build --inline-assets
+        ```
+      </Step>
+      <Step title="Assets are embedded automatically">
+        svelte-bundle scans `dist/assets/` for binary files referenced in the HTML and converts each one to a `data:` URI. For example:
+
+        ```html
+        <!-- Before -->
+        <img src="/assets/banner-aBcDeFgH.png">
+
+        <!-- After -->
+        <img src="data:image/png;base64,iVBORw0KGgo...">
+        ```
+      </Step>
+      <Step title="Collect your output">
+        The final `dist/index.html` contains all styles, scripts, and binary assets — nothing else needed.
+      </Step>
+    </Steps>
+
+    <Tip>
+      Base64 encoding increases asset size by roughly 33%. An image that is 100 KB on disk becomes about 133 KB inline. For projects with many or large images, prefer the remote URL approach to keep the HTML file small.
+    </Tip>
+  </Tab>
+
+  <Tab title="Interactive remote URL (default)">
+    When binary assets are detected and `--inline-assets` is not set, svelte-bundle prompts you to supply a remote URL for each asset. You can upload the files to a CDN first, then enter the URL during the build step.
+
+    <Steps>
+      <Step title="Upload assets to your CDN or static host">
+        Upload the original asset files (without the Vite hash) to wherever you want to serve them from. For example, upload `banner.png` to `https://cdn.example.com/assets/banner.png`.
+      </Step>
+      <Step title="Run the build">
+        ```bash
+        svelte-bundle build
+        ```
+      </Step>
+      <Step title="Enter a URL for each asset">
+        For each binary asset found in the output, svelte-bundle prints a prompt showing the hash-stripped filename:
+
+        ```
+        Remote URL for banner.png (/assets/banner-aBcDeFgH.png):
+        › https://cdn.example.com/assets/banner.png
+        ```
+
+        The prompt shows `banner.png` (hash stripped) next to the original Vite path so you can match them easily. Leave a prompt blank to keep the original build path as-is.
+      </Step>
+      <Step title="Asset references are updated">
+        Every occurrence of `/assets/banner-aBcDeFgH.png` in the HTML is replaced with the URL you entered.
+      </Step>
+      <Step title="Collect your output">
+        The final `dist/index.html` references your CDN URLs. Deploy it alongside the assets on your CDN.
+      </Step>
+    </Steps>
+
+    <Tip>
+      Root-relative paths (`/assets/banner.png`) are also accepted in the prompts, useful when deploying to a static host where assets live at a known path.
+    </Tip>
+  </Tab>
+</Tabs>
+
+## How hash stripping works
+
+Vite appends a content hash to asset filenames at build time to enable long-term caching: `banner.png` becomes `banner-aBcDeFgH.png`. svelte-bundle strips this hash when displaying prompts so the filename you see matches the one you uploaded:
+
+```
+banner-aBcDeFgH.png  →  banner.png
+fonts/inter-Xk92mNpQ.woff2  →  fonts/inter.woff2
+```
+
+The original hashed path is still what gets replaced in the HTML — the display name is for your reference only.

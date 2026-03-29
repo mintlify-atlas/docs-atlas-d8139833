@@ -1,0 +1,146 @@
+---
+title: "svelte-bundle create"
+description: Scaffold a new Svelte 5 + Vite project with TypeScript, ready to develop and build.
+---
+
+Initializes a new project directory with Svelte 5, Vite 6, and TypeScript pre-configured. Runs an interactive prompt sequence to collect the project name, package manager, optional features, and build settings — or you can skip prompts entirely with flags.
+
+## Basic usage
+
+```bash
+svelte-bundle create [name]
+```
+
+## Flags
+
+<ParamField path="name" type="string">
+  Project name and the directory that will be created. Must be a valid npm package name. If omitted, you will be prompted to enter one interactively.
+</ParamField>
+
+<ParamField path="-t, --template" type="string" default="default">
+  Template to scaffold from. Currently `default` is the only supported template.
+</ParamField>
+
+<ParamField path="--pm" type="string">
+  Package manager to use for dependency installation. Accepts `bun`, `npm`, `pnpm`, or `yarn`. If omitted, you will be prompted to choose one interactively. `bun` is recommended.
+</ParamField>
+
+<ParamField path="--no-install" type="boolean" default="false">
+  Skip running the package manager install step after scaffolding. You can install dependencies manually later.
+</ParamField>
+
+<ParamField path="--no-git" type="boolean" default="false">
+  Skip initializing a git repository and making the initial commit. Useful in monorepos or CI environments that manage git separately.
+</ParamField>
+
+## Interactive prompts
+
+When flags are not provided, `svelte-bundle create` walks you through a series of prompts. You can cancel at any point with <kbd>Ctrl+C</kbd>.
+
+**Project name** — Enter a valid npm package name (e.g. `my-svelte-app`). The name is used as both the directory name and the `name` field in `package.json`. Skipped if you pass a `name` argument on the command line.
+
+**Package manager** — Choose from `bun` (recommended), `npm`, `pnpm`, or `yarn`. Skipped if you pass `--pm`.
+
+**Optional features** — A multi-select list. Use <kbd>Space</kbd> to toggle features and <kbd>Enter</kbd> to confirm. See [Optional features](#optional-features) below.
+
+**Build flags** — A multi-select list of flags to bake into the `build` script in `package.json`. See [Build flags](#build-flags) below.
+
+**Initialize a git repository** — Defaults to `yes`. Runs `git init`, `git add -A`, and an initial commit. Overridden to `no` by `--no-git`.
+
+**Install dependencies** — Defaults to `yes`. Runs the install command for your chosen package manager. Overridden to `no` by `--no-install`.
+
+## Optional features
+
+<AccordionGroup>
+  <Accordion title="Tailwind CSS">
+    Adds `tailwindcss` and `@tailwindcss/vite` (both v4) as dev dependencies. Creates `src/app.css` with `@import "tailwindcss";` and registers the Tailwind Vite plugin in the generated `vite.config.ts`.
+
+    ```css
+    @import "tailwindcss";
+    ```
+  </Accordion>
+
+  <Accordion title="ESLint">
+    Adds `eslint`, `@eslint/js`, `typescript-eslint`, and `eslint-plugin-svelte` (all v9+/v8+) as dev dependencies. Generates a flat-config `eslint.config.js` pre-configured for TypeScript and Svelte files, ignoring `dist/` and `node_modules/`.
+  </Accordion>
+
+  <Accordion title="Prettier">
+    Adds `prettier` and `prettier-plugin-svelte` (both v3+) as dev dependencies. Creates a `.prettierrc` file with `prettier-plugin-svelte` enabled, single quotes, trailing commas, and a print width of 100.
+  </Accordion>
+
+  <Accordion title="Vitest">
+    Adds `vitest` and `@vitest/ui` (both v3+) as dev dependencies. Creates `src/tests/example.test.ts` with a passing placeholder test. Adds `test` and `test:ui` scripts to `package.json`.
+  </Accordion>
+
+  <Accordion title="Playwright">
+    Adds `@playwright/test` (v1+) as a dev dependency. Creates `playwright.config.ts` configured for the Chromium browser with a local dev server at `http://localhost:5173`, and `e2e/example.test.ts` with a title-check starter test. Adds `test:e2e` and `test:e2e:ui` scripts to `package.json`.
+  </Accordion>
+</AccordionGroup>
+
+## Build flags
+
+These flags are baked into the `build` script in the generated `package.json`. Selecting them here is equivalent to always passing them when running `svelte-bundle build`.
+
+| Flag | What it does |
+|---|---|
+| `--hydrate` | Pre-render the app with Svelte SSR for SEO-friendly output. |
+| `--inline-assets` | Embed binary assets (images, fonts) as base64 data URIs instead of prompting for remote URLs at build time. |
+| `--mode development` | Run the Vite build in development mode instead of production. |
+
+<Tip>
+  You can always add or remove flags from the `build` script in `package.json` after scaffolding. They map directly to `svelte-bundle build` flags.
+</Tip>
+
+## Output structure
+
+The generated project contains the following files:
+
+```
+my-app/
+├── src/
+│   ├── App.svelte        ← root component
+│   ├── main.ts           ← entry point
+│   └── lib/index.ts
+├── public/
+├── index.html
+├── vite.config.ts        ← generated based on selected features
+├── tsconfig.json
+├── package.json          ← generated with selected features and build flags
+└── .gitignore
+```
+
+Additional files are created depending on the optional features you select:
+
+| Feature | Files added |
+|---|---|
+| Tailwind CSS | `src/app.css` |
+| ESLint | `eslint.config.js` |
+| Prettier | `.prettierrc` |
+| Vitest | `src/tests/example.test.ts` |
+| Playwright | `playwright.config.ts`, `e2e/example.test.ts` |
+
+## Examples
+
+Fully interactive — prompts for everything:
+
+```bash
+svelte-bundle create
+```
+
+Pass the project name, skip the rest interactively:
+
+```bash
+svelte-bundle create my-app
+```
+
+Non-interactive setup with bun, skipping git initialization:
+
+```bash
+svelte-bundle create my-app --pm bun --no-git
+```
+
+Scaffold without installing dependencies (useful in CI or monorepo setups):
+
+```bash
+svelte-bundle create my-app --pm npm --no-install --no-git
+```

@@ -1,0 +1,63 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "svelte-bundle",
+  "projectDescription": "A CLI tool that scaffolds a Svelte 5 + Vite project and bundles it into a single self-contained HTML file with all CSS and JS inlined.",
+  "theme": "luma",
+  "primaryColor": "#deabe7",
+  "lightColor": "#7588b5",
+  "darkColor": "#233c23",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Command Reference",
+            "pages": [
+              "commands/create",
+              "commands/build"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/optional-features",
+              "guides/ssr-hydration",
+              "guides/binary-assets",
+              "guides/deployment"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/configuration",
+              "reference/troubleshooting",
+              "reference/changelog"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Scaffold a Svelte 5 + Vite + TypeScript project with a single command",
+    "Bundle the app into a fully self-contained single HTML file with all CSS and JS inlined",
+    "Optional SSR pre-rendering via --hydrate flag for SEO-friendly output",
+    "Binary asset handling: embed images/fonts as base64 data URIs or replace with remote URLs",
+    "Interactive prompts for package manager, optional features (Tailwind, ESLint, Prettier, Vitest, Playwright)",
+    "Short alias `sb` for faster CLI usage",
+    "Supports bun, npm, pnpm, and yarn package managers"
+  ],
+  "publicApiSurface": [
+    "svelte-bundle create [name] --template --pm --no-install --no-git",
+    "svelte-bundle build --hydrate --entry --outfile --mode --inline-assets",
+    "sb (short alias for svelte-bundle)"
+  ]
+}

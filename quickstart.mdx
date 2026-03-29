@@ -1,80 +1,180 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Create and bundle your first Svelte 5 app into a single HTML file in under five minutes."
 ---
 
-## Get started in three steps
+<Note>
+  svelte-bundle requires **Node.js 18+** or **Bun 1.0+**. Run `node --version` or `bun --version` to confirm before continuing.
+</Note>
 
-Get your documentation site running locally and make your first customization.
+<Tip>
+  The short alias `sb` works everywhere `svelte-bundle` does. For example, `sb create my-app` and `sb build` are equivalent to the full command names.
+</Tip>
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Install svelte-bundle globally">
+    Install the CLI once and use it across all your projects.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    <CodeGroup>
 
-### Step 2: Deploy your changes
+    ```bash npm
+    npm install -g svelte-bundle
+    ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```bash bun
+    bun add -g svelte-bundle
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    ```bash pnpm
+    pnpm add -g svelte-bundle
+    ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash yarn
+    yarn global add svelte-bundle
+    ```
 
-### Step 3: Go live
+    </CodeGroup>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    Confirm the installation:
+
+    ```bash
+    svelte-bundle --version
+    ```
+
+    ```
+    0.5.0
+    ```
+  </Step>
+
+  <Step title="Create a project">
+    Run `svelte-bundle create` with your project name. You can pass the name as an argument or enter it when prompted.
+
+    ```bash
+    svelte-bundle create my-app
+    ```
+
+    svelte-bundle starts an interactive prompt sequence:
+
+    ```
+    ◆  Project name
+    │  my-app
+    │
+    ◆  Package manager
+    │  ● npm
+    │  ○ bun
+    │  ○ pnpm
+    │  ○ yarn
+    │
+    ◆  Add optional features: (space to toggle, enter to confirm)
+    │  ◻ Tailwind CSS
+    │  ◻ ESLint
+    │  ◻ Prettier
+    │  ◻ Vitest
+    │  ◻ Playwright
+    │
+    ◆  Customize the build command: (space to toggle, enter to confirm)
+    │  ◻ --hydrate
+    │  ◻ --inline-assets
+    │  ◻ --mode development
+    │
+    ◆  Initialize a git repository?
+    │  ● Yes  ○ No
+    │
+    ◆  Install dependencies now?
+    │  ● Yes  ○ No
+    ```
+
+    | Prompt | Description |
+    |---|---|
+    | Project name | Directory name for the new project |
+    | Package manager | `npm`, `bun`, `pnpm`, or `yarn` |
+    | Optional features | Tailwind CSS, ESLint, Prettier, Vitest, Playwright — select any combination |
+    | Build command flags | Flags baked into the `build` script in `package.json` |
+    | Git | Initialize a git repository in the project directory |
+    | Install | Run dependency installation immediately after scaffolding |
+
+    After the prompts complete, svelte-bundle scaffolds the project and prints the next steps:
+
+    ```
+    Next steps:
+      cd my-app
+      npm run dev
+    ```
+  </Step>
+
+  <Step title="Start the development server">
+    Move into the project directory and start Vite's development server.
+
+    ```bash
+    cd my-app && npm run dev
+    ```
+
+    ```
+      VITE v6.0.0  ready in 312 ms
+
+      ➜  Local:   http://localhost:5173/
+      ➜  Network: use --host to expose
+      ➜  press h + enter to show help
+    ```
+
+    Open `http://localhost:5173` in your browser. Vite provides hot module replacement — edits to any `.svelte` file appear instantly without a full page reload.
+
+    Make changes in `src/App.svelte` to see hot reload in action. The scaffolded project structure looks like this:
+
+    ```
+    my-app/
+    ├── src/
+    │   ├── App.svelte       ← root component
+    │   ├── main.ts          ← entry point
+    │   └── lib/index.ts
+    ├── public/
+    ├── index.html
+    ├── vite.config.ts
+    ├── tsconfig.json
+    └── package.json
+    ```
+  </Step>
+
+  <Step title="Bundle to a single HTML file">
+    When you are ready to produce a distributable file, run the build command from inside the project directory.
+
+    ```bash
+    svelte-bundle build
+    ```
+
+    ```
+    Building client bundle...
+    ✓ Inlining CSS and JS assets...
+    ✓ Output → dist/index.html
+    ```
+
+    svelte-bundle runs `vite build`, then inlines every stylesheet and script directly into `dist/index.html`. The output file contains no external references — everything is embedded.
+  </Step>
+
+  <Step title="Open the bundled file">
+    Open `dist/index.html` directly in any browser. No local server is needed.
+
+    ```bash
+    open dist/index.html
+    ```
+
+    On Windows:
+
+    ```bash
+    start dist/index.html
+    ```
+
+    The file runs as a fully self-contained Svelte 5 application. You can copy it, email it, upload it to a CMS, or host it on any static file server.
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="create command" icon="folder-plus" href="/commands/create">
+    See all flags for skipping prompts and customizing the scaffold.
+  </Card>
+  <Card title="build command" icon="hammer" href="/commands/build">
+    Learn about SSR hydration, binary asset handling, and output options.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

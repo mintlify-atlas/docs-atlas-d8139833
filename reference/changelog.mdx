@@ -1,0 +1,66 @@
+---
+title: "Changelog"
+description: "Version history and release notes for svelte-bundle."
+---
+
+<Note>
+  Full release history and release assets are available on [GitHub Releases](https://github.com/uhteddy/svelte-bundle/releases).
+</Note>
+
+## v0.5.x
+
+<Update label="2026-03-05" description="v0.5.0">
+  ### Bug fixes
+
+  - Fix prompt versioning to pull the displayed version from `package.json` at runtime instead of a hardcoded string ([2a5f3ca](https://github.com/uhteddy/svelte-bundle/commit/2a5f3ca8691da4c6473ad89db8d2094b8680ddf2))
+  - Fix internal versioning logic ([208428f](https://github.com/uhteddy/svelte-bundle/commit/208428f1e1e549d74d43b1dc4f451e405bd50768))
+</Update>
+
+## v0.4.x
+
+<Update label="2026-03-04" description="v0.4.0">
+  Stable release. Promotes `v0.4.0-beta.1` to stable with no additional changes.
+</Update>
+
+<Update label="2026-03-04" description="v0.4.0-beta.1">
+  ### Bug fixes
+
+  - Remove unnecessary dependencies from the published package ([ce65d07](https://github.com/uhteddy/svelte-bundle/commit/ce65d0723ab3c76ca4c2aed982e21a5620423c2a))
+</Update>
+
+<Update label="2026-03-04" description="v0.4.0-beta.0">
+  ### Features
+
+  - **Inline binary file compilation** — binary assets (images, fonts, etc.) referenced in the build output can now be embedded as base64 data URIs using the `--inline-assets` flag, or pointed at remote URLs via an interactive prompt ([a82c18a](https://github.com/uhteddy/svelte-bundle/commit/a82c18a3efddcdcc70fa90dca5966a1925174172))
+  - **Playwright in `svelte-bundle create`** — Playwright is now available as an optional feature during project scaffolding, adding `playwright.config.ts` and an example end-to-end test ([3e04cf5](https://github.com/uhteddy/svelte-bundle/commit/3e04cf572d8c42757159322ad5fb2256dc31b7f2))
+</Update>
+
+## v0.3.x
+
+<Update label="2026-03-04" description="v0.3.0">
+  Stable release. Promotes `v0.3.0-beta.0` to stable with no additional changes.
+</Update>
+
+<Update label="2026-03-04" description="v0.3.0-beta.0">
+  ### Features
+
+  - **Incremental change workflow** — update internal CI/CD workflow to support incremental version changes ([dac93ba](https://github.com/uhteddy/svelte-bundle/commit/dac93ba3671332fc4a8cf2fb826f30eb0b6f1c20))
+</Update>
+
+## v0.2.x
+
+<Update label="2026-03-04" description="v0.2.1">
+  ### Bug fixes
+
+  - Fix `release.yml` GitHub Actions workflow ([3ad1d61](https://github.com/uhteddy/svelte-bundle/commit/3ad1d612fe7d87e816424676cecacba475e01f72))
+</Update>
+
+<Update label="2026-03-04" description="v0.2.0">
+  Stable release. Promotes `v0.2.0-beta.13` to stable.
+</Update>
+
+<Update label="2026-03-04" description="v0.2.0-beta.2">
+  ### Features
+
+  - **CI/CD release integration** — added automated release pipeline using `release-it` and conventional changelog ([89bf2d3](https://github.com/uhteddy/svelte-bundle/commit/89bf2d3831448c86a26142a85079cfaef40587ee))
+</Update>

@@ -1,0 +1,255 @@
+---
+title: "Configuration reference"
+description: "All types, interfaces, and generated file structures used by svelte-bundle."
+---
+
+## Types
+
+### `PackageManager`
+
+The package manager used to install dependencies during `svelte-bundle create`.
+
+```typescript
+type PackageManager = 'bun' | 'npm' | 'pnpm' | 'yarn';
+```
+
+| Value | Install command |
+|-------|----------------|
+| `bun` | `bun install` |
+| `npm` | `npm install` |
+| `pnpm` | `pnpm install` |
+| `yarn` | `yarn` |
+
+---
+
+### `ProjectTemplate`
+
+The scaffold template to use. Only `'default'` is currently supported.
+
+```typescript
+type ProjectTemplate = 'default';
+```
+
+Pass a template with `--template` (or `-t`) on the `create` command. Unknown template values cause the CLI to exit with an error.
+
+---
+
+### `OptionalFeature`
+
+Features you can opt into during `svelte-bundle create`. Each feature adds devDependencies and config files to the scaffolded project.
+
+```typescript
+type OptionalFeature = 'tailwind' | 'eslint' | 'prettier' | 'vitest' | 'playwright';
+```
+
+| Value | Packages added | Files created |
+|-------|---------------|---------------|
+| `tailwind` | `tailwindcss`, `@tailwindcss/vite` | `src/app.css` |
+| `eslint` | `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-svelte` | `eslint.config.js` |
+| `prettier` | `prettier`, `prettier-plugin-svelte` | `.prettierrc` |
+| `vitest` | `vitest`, `@vitest/ui` | `src/tests/example.test.ts` |
+| `playwright` | `@playwright/test` | `playwright.config.ts`, `e2e/example.test.ts` |
+
+Selecting `vitest` also adds `test` and `test:ui` scripts to `package.json`. Selecting `playwright` adds `test:e2e` and `test:e2e:ui`.
+
+---
+
+### `BuildFlag`
+
+Flags that customize the `svelte-bundle build` command. When one or more flags are chosen during `svelte-bundle create`, they are baked into the `build` script in the generated `package.json`.
+
+```typescript
+type BuildFlag = 'hydrate' | 'inline-assets' | 'mode-development';
+```
+
+| Value | CLI argument | Effect |
+|-------|-------------|--------|
+| `hydrate` | `--hydrate` | Pre-renders with Svelte SSR before inlining |
+| `inline-assets` | `--inline-assets` | Embeds binary assets as base64 data URIs without prompting |
+| `mode-development` | `--mode development` | Runs the Vite build in development mode |
+
+---
+
+## Interfaces
+
+### `CreatePromptAnswers`
+
+Collected from the interactive prompts run by `svelte-bundle create`. All properties are readonly.
+
+```typescript
+interface CreatePromptAnswers {
+  readonly name: string;
+  readonly packageManager: PackageManager;
+  readonly features: readonly OptionalFeature[];
+  readonly buildFlags: readonly BuildFlag[];
+  readonly git: boolean;
+  readonly install: boolean;
+}
+```
+
+<ParamField path="body.name" type="string" required>
+  The project name. Used as the directory name and the `name` field in the generated `package.json`. Must be a valid npm package name.
+</ParamField>
+
+<ParamField path="body.packageManager" type="PackageManager" required>
+  The package manager to use for dependency installation.
+</ParamField>
+
+<ParamField path="body.features" type="OptionalFeature[]" required>
+  Zero or more optional features to enable. Determines which devDependencies and config files are added to the project.
+</ParamField>
+
+<ParamField path="body.buildFlags" type="BuildFlag[]" required>
+  Zero or more build flags to bake into the generated `build` npm script.
+</ParamField>
+
+<ParamField path="body.git" type="boolean" required>
+  Whether to run `git init` and create an initial commit after scaffolding. Can be overridden with `--no-git`.
+</ParamField>
+
+<ParamField path="body.install" type="boolean" required>
+  Whether to run the package manager's install command after scaffolding. Can be overridden with `--no-install`.
+</ParamField>
+
+---
+
+### `ScaffoldContext`
+
+Passed to the internal `scaffold()` function. Extends `CreatePromptAnswers` with resolved filesystem paths.
+
+```typescript
+interface ScaffoldContext extends CreatePromptAnswers {
+  readonly targetDir: string;
+  readonly templateDir: string;
+}
+```
+
+<ParamField path="body.targetDir" type="string" required>
+  Absolute path to the directory where the project will be written. Derived from `process.cwd()` and the project name. The CLI exits with an error if this directory already exists.
+</ParamField>
+
+<ParamField path="body.templateDir" type="string" required>
+  Absolute path to the template source directory inside the svelte-bundle package (e.g. `<package-root>/templates/default`). Resolved from the CLI entry file at runtime to support both local and globally-linked installs.
+</ParamField>
+
+---
+
+## Generated files
+
+### `vite.config.ts`
+
+The CLI generates `vite.config.ts` from scratch based on the selected features. The only difference between configurations is the presence of the Tailwind CSS plugin.
+
+<CodeGroup>
+
+```typescript Without Tailwind
+import { defineConfig } from 'vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+
+export default defineConfig({
+  plugins: [svelte()],
+  esbuild: {
+    // Strip all legal/license comments (e.g. from lucide-svelte) from JS and CSS
+    legalComments: 'none',
+  },
+});
+```
+
+```typescript With Tailwind
+import { defineConfig } from 'vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [tailwindcss(), svelte()],
+  esbuild: {
+    // Strip all legal/license comments (e.g. from lucide-svelte) from JS and CSS
+    legalComments: 'none',
+  },
+});
+```
+
+</CodeGroup>
+
+<Note>
+  `legalComments: 'none'` is always set to strip license comment blocks from the bundled output, keeping the single-file HTML as compact as possible.
+</Note>
+
+---
+
+### `package.json`
+
+The generated `package.json` always includes the following base shape. Feature selections merge additional devDependencies and scripts on top.
+
+```json
+{
+  "name": "<project-name>",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "svelte-bundle build",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5.0.0",
+    "svelte": "^5.0.0",
+    "typescript": "^5.0.0",
+    "vite": "^6.0.0",
+    "svelte-bundle": "^<current-version>"
+  }
+}
+```
+
+The `build` script is constructed from the selected `BuildFlag` values. For example, choosing `hydrate` and `inline-assets` produces:
+
+```json
+{
+  "scripts": {
+    "build": "svelte-bundle build --hydrate --inline-assets"
+  }
+}
+```
+
+Additional scripts added by optional features:
+
+| Feature | Scripts added |
+|---------|--------------|
+| `vitest` | `"test": "vitest"`, `"test:ui": "vitest --ui"` |
+| `playwright` | `"test:e2e": "playwright test"`, `"test:e2e:ui": "playwright test --ui"` |
+
+---
+
+## Project name validation
+
+Project names must be valid npm package names. The CLI validates the name on input and suggests a corrected version if the name is invalid.
+
+**Rules:**
+
+- Must not be empty
+- Lowercase letters, digits, hyphens (`-`), dots (`.`), and tildes (`~`) are allowed
+- Scoped packages (`@scope/name`) are supported
+- Must not start with a dot (`.`) or underscore (`_`)
+- No spaces or uppercase letters
+
+```typescript
+// Validation regex (from src/utils/validate.ts)
+/^(?:@[a-z0-9-*~][a-z0-9-*._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/
+```
+
+**Examples:**
+
+| Name | Valid? | Notes |
+|------|--------|-------|
+| `my-app` | Yes | |
+| `@acme/my-app` | Yes | Scoped package |
+| `my_app` | No | Underscores not allowed — suggestion: `my-app` |
+| `My App` | No | Spaces and uppercase — suggestion: `my-app` |
+| `.hidden` | No | Starts with a dot — suggestion: `hidden` |
+| `app123` | Yes | |
+
+<Tip>
+  If you type an invalid name, the CLI automatically suggests a corrected version. You can accept the suggestion or type a different name.
+</Tip>
